@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="StatusLocker.Entidades/StatusLocker.Entidades.vbproj" />
+  <Project Path="StatusLocker.Datos/StatusLocker.Datos.vbproj" />
+  <Project Path="StatusLocker.Negocio/StatusLocker.Negocio.vbproj" />
+</Solution>

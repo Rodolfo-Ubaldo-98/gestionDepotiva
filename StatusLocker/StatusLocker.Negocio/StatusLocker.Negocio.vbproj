@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+	<TargetFramework>net48</TargetFramework>
+	<RootNamespace>StatusLocker.Negocio</RootNamespace>
+	<AssemblyName>StatusLocker.Negocio</AssemblyName>
+	<OptionStrict>On</OptionStrict>
+	<OptionInfer>On</OptionInfer>
+  </PropertyGroup>
+
+  <ItemGroup>
+	<ProjectReference Include="..\StatusLocker.Entidades\StatusLocker.Entidades.vbproj" />
+	<ProjectReference Include="..\StatusLocker.Datos\StatusLocker.Datos.vbproj" />
+  </ItemGroup>
+
+</Project>

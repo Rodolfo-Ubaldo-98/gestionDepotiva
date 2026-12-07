@@ -1,0 +1,58 @@
+:root { --azul: #0b2447; --azul2: #19376d; --acento: #576cbc; }
+body { background: #f1f4f9; font-family: "Segoe UI", system-ui, sans-serif; }
+.btn-primary { background: var(--azul2); border-color: var(--azul2); }
+.btn-primary:hover { background: var(--acento); border-color: var(--acento); }
+.nav-pills .nav-link { color: var(--azul2); }
+.nav-pills .nav-link.active { background: var(--azul2); color: #fff; }
+
+/* Autenticación */
+.auth-wrap { min-height: 100vh; display: flex; }
+.auth-hero { flex: 1; background: linear-gradient(135deg, var(--azul), var(--azul2) 60%, var(--acento)); color: #fff; align-items: center; justify-content: center; text-align: center; padding: 40px; }
+.auth-panel { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px; overflow-y: auto; }
+.auth-card { width: 100%; max-width: 560px; background: #fff; border-radius: 18px; padding: 32px; box-shadow: 0 10px 35px rgba(11,36,71,.12); animation: subir .5s ease; }
+@keyframes subir { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+
+/* Cámara */
+.cam-box { position: relative; background: #111; border-radius: 12px; overflow: hidden; aspect-ratio: 4/3; max-width: 360px; margin: auto; }
+.cam-box video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.cam-vacia { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #888; text-align: center; }
+.slots { display: flex; gap: 8px; justify-content: center; }
+.slot { width: 76px; height: 76px; border: 2px dashed #b0b8c9; border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: .7rem; color: #888; text-align: center; }
+.slot img { width: 100%; height: 100%; object-fit: cover; }
+.slot.ok { border-style: solid; border-color: #27ae60; }
+
+/* Barra superior */
+.topbar { background: linear-gradient(120deg, var(--azul), var(--azul2) 60%, var(--acento)); box-shadow: 0 2px 10px rgba(0,0,0,.2); }
+.topbar .nav-link { color: rgba(255,255,255,.75); border-radius: 8px; padding: 6px 14px; }
+.topbar .nav-link:hover, .topbar .nav-link.active { color: #fff; background: rgba(255,255,255,.18); }
+
+/* Paneles y KPIs */
+.panel { background: #fff; border: 0; border-radius: 16px; box-shadow: 0 4px 16px rgba(11,36,71,.07); padding: 20px; }
+.kpi { display: flex; align-items: center; gap: 14px; }
+.kpi .ico { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #fff; }
+.kpi .v { font-size: 1.6rem; font-weight: 700; line-height: 1.1; }
+.barra { height: 12px; background: #e9edf5; border-radius: 8px; overflow: hidden; }
+.barra > div { height: 100%; border-radius: 8px; transition: width .8s ease; }
+
+/* Colores por estado */
+.st-Propietario   { background: #2f80ed; color: #fff; }
+.st-Rentado       { background: #27ae60; color: #fff; }
+.st-Prestado      { background: #f2994a; color: #fff; }
+.st-Empleados     { background: #f2c94c; color: #333; }
+.st-Disponible    { background: #bdbdbd; color: #333; }
+.st-NoIdentificado{ background: #fff; color: #555; border: 2px dashed #999; }
+
+.res-card { border-radius: 14px; cursor: pointer; transition: transform .2s, box-shadow .2s; padding: 14px; text-align: center; }
+.res-card:hover { transform: translateY(-4px); box-shadow: 0 8px 18px rgba(0,0,0,.15); }
+.res-card.activo { outline: 3px solid var(--azul); }
+.res-card .n { font-size: 1.8rem; font-weight: 700; line-height: 1; }
+
+.locker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px; }
+.locker { border-radius: 10px; padding: 10px 0; text-align: center; font-weight: 600; font-size: .85rem; cursor: pointer; transition: transform .15s, box-shadow .15s; animation: aparecer .35s ease both; }
+.locker:hover { transform: scale(1.12); box-shadow: 0 6px 14px rgba(0,0,0,.25); z-index: 1; }
+.locker.bloq { background: #e3e6ec; color: #aaa; cursor: not-allowed; }
+.locker.bloq:hover { transform: none; box-shadow: none; }
+.locker.mio { outline: 3px solid var(--azul); }
+@keyframes aparecer { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
+
+.avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #dde3f0; }
