@@ -27,6 +27,7 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/catalogos', require('./routes/catalogos'));
 app.use('/api/setup', require('./routes/setup'));
 app.use('/api', require('./routes/admin'));
+app.use('/api', require('./routes/lockers'));
 // Fase 5: lockers, avisos, pagos y reportes
 
 app.use((req, res) => res.status(404).json({ error: 'Recurso no encontrado' }));
