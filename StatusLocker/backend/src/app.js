@@ -5,6 +5,7 @@ const config = require('./config');
 const db = require('./db');
 
 const app = express();
+app.set('trust proxy', 1); // Render está detrás de un proxy
 
 app.use(helmet());
 // Foto y descriptores en Base64 pueden pesar varios MB
@@ -21,7 +22,12 @@ app.get('/api/health', async (req, res) => {
   }
 });
 
-// Las rutas de cada fase se montan aquí (auth, admin, lockers...)
+// Rutas por fase
+app.use('/api/auth', require('./routes/auth'));
+app.use('/api/catalogos', require('./routes/catalogos'));
+app.use('/api/setup', require('./routes/setup'));
+app.use('/api', require('./routes/admin'));
+// Fase 5: lockers, avisos, pagos y reportes
 
 app.use((req, res) => res.status(404).json({ error: 'Recurso no encontrado' }));
 

@@ -4,8 +4,8 @@ const config = require('./config');
 
 const pool = new Pool({
   connectionString: config.databaseUrl,
-  // Render exige SSL en conexiones externas
-  ssl: config.produccion ? { rejectUnauthorized: false } : false
+  // Render exige SSL (también al conectar desde tu PC con la External URL)
+  ssl: config.produccion || (config.databaseUrl || '').includes('render.com') ? { rejectUnauthorized: false } : false
 });
 
 module.exports = {
