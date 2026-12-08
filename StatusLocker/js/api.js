@@ -73,7 +73,8 @@
     // Autenticación
     tiposCuenta: () => llamar('GET', '/api/auth/tipos-cuenta'),
     registro: datos => llamar('POST', '/api/auth/registro', datos),
-    registroGoogle: credential => llamar('POST', '/api/auth/registro/google', { credential }),
+    enviarCodigoRegistro: correo => llamar('POST', '/api/auth/registro/codigo', { correo }),
+    registroGoogle:
     async login(correo, password) {
       const r = await llamar('POST', '/api/auth/login', { correo, password });
       guardarSesion(r);

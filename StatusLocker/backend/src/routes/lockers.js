@@ -79,7 +79,7 @@ router.put('/lockers/:numero/estado', gestores, wrap(async (req, res) => {
 }));
 
 // Pagos
-router.post('/lockers/:numero/pagos', requiereRol(ADMIN, DUENO, 'Usuario'), wrap(async (req, res) => {
+router.post('/lockers/:numero/pagos', requiereRol('Usuario'), wrap(async (req, res) => {
   const numero = entero(req.params.numero);
   const costo = Number(req.body.costo);
   const { metodo, fechaInicio } = req.body;
@@ -89,7 +89,7 @@ router.post('/lockers/:numero/pagos', requiereRol(ADMIN, DUENO, 'Usuario'), wrap
   if (!esFechaValida(fechaInicio)) return err(res, 'Fecha de inicio no v\u00e1lida.');
   const anio = Number(fechaInicio.slice(0, 4));
   const monto = calcularMonto(costo, metodo, fechaInicio);
-  const r = await pagos.registrarPago({ numero, costo, metodo, fechaInicio, monto, anio, soloPersona: req.usuario.rol === 'Usuario' ? req.usuario.id : null });
+  const r = await pagos.registrarPago({ numero, costo, metodo, fechaInicio, monto, anio, soloPersona: req.usuario.id });
   r.error ? err(res, r.error) : res.status(201).json(r.pago);
 }));
 

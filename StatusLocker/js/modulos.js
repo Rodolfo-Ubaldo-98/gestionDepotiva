@@ -76,25 +76,32 @@ $('btnCap').onclick = async () => {
   finally { $('btnCap').disabled = !stream; }
 };
 
-// ---------- Registro con Google + Google Authenticator (TOTP) ----------
-let registroToken = null;
+// ---------- Registro: datos normales + codigo por correo (Google opcional) ----------
+let registroToken = null, codigoToken = null;
 window.alGoogleRegistro = async resp => {
   mostrarError('rgError', '');
   try {
     const r = await api.registroGoogle(resp.credential);
-    registroToken = r.registroToken;
-    $('rgCorreo').value = r.correo;
+    registroToken = r.registroToken; codigoToken = null;
+    $('rgCorreo').value = r.correo; $('rgCorreo').readOnly = true;
     if (!$('rgNombre').value) $('rgNombre').value = r.nombre || '';
-    $('totpClave').textContent = r.secreto;
-    $('qrTotp').innerHTML = '';
-    if (window.QRCode) new QRCode($('qrTotp'), { text: r.otpauth, width: 160, height: 160 });
-    $('regPaso1').classList.add('d-none'); $('regDatos').classList.remove('d-none');
+    $('rgCodigoBox').classList.add('d-none');
   } catch (x) { mostrarError('rgError', x.mensajes ? x.mensajes.join(' ') : x.message); }
 };
 function reiniciarRegistro() {
-  registroToken = null;
-  $('regPaso1').classList.remove('d-none'); $('regDatos').classList.add('d-none');
+  registroToken = null; codigoToken = null;
+  $('rgCorreo').readOnly = false; $('rgCodigoBox').classList.remove('d-none');
 }
+$('btnEnviarCodigo').onclick = async () => {
+  mostrarError('rgError', '');
+  $('btnEnviarCodigo').disabled = true;
+  try {
+    const r = await api.enviarCodigoRegistro($('rgCorreo').value.trim());
+    codigoToken = r.codigoToken;
+    aviso('Te enviamos un código a tu correo. Vence en 10 minutos.');
+  } catch (x) { mostrarError('rgError', x.mensajes ? x.mensajes.join(' ') : x.message); }
+  finally { $('btnEnviarCodigo').disabled = false; }
+};
 
 $('formRegistro').onsubmit = async e => {
   e.preventDefault(); mostrarError('rgError', '');
@@ -104,7 +111,7 @@ $('formRegistro').onsubmit = async e => {
   $('btnRegistrar').disabled = true;
   try {
     await api.registro({
-      nombre: $('rgNombre').value.trim(), registroToken, codigoTotp: $('rgTotp').value.trim(), telefono: $('rgTel').value.trim(), cp: $('rgCP').value.trim(),
+      correo: $('rgCorreo').value.trim(), registroToken, codigoToken, codigo: $('rgCodigo').value.trim(),
       idEstado: v('rgEstado'), municipio: $('rgMun').value.trim(), localidad: $('rgLoc').value.trim(), tipoCuenta: $('rgTipo').value,
       password: $('rgPass').value, aceptoPrivacidad: $('rgPriv').checked, foto: fotos[0], descriptores
     });
@@ -175,7 +182,7 @@ async function pintarPagos(l) {
   try { lista = api.usuario().rol === 'Usuario' ? (await api.misPagos()).filter(p => p.locker == l.numero) : await api.pagos(l.numero); } catch { /* sin pagos */ }
   cont.innerHTML = `
     <hr><h6 class="fw-bold">Pagos de renta</h6>
-    <form id="formPago" class="row g-2 align-items-end">
+    <form id="formPago" class="row g-2 align-items-end ${api.usuario().rol === 'Usuario' ? '' : 'd-none'}">
       <div class="col-md-3"><label class="form-label">Costo anual</label>
         <select id="pgCosto" class="form-select"><option>3000</option><option>3500</option><option>4000</option></select></div>
       <div class="col-md-3"><label class="form-label">Método</label>

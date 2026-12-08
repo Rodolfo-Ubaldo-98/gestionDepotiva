@@ -12,6 +12,8 @@ module.exports = {
   googleClientId: env.GOOGLE_CLIENT_ID,
   frontendUrl: env.FRONTEND_URL,
   setupKey: env.SETUP_KEY,
+  brevoApiKey: env.BREVO_API_KEY,
+  correoRemitente: env.CORREO_REMITENTE,
 
   // Seguridad de contraseñas y bloqueo
   pbkdf2Iteraciones: 100000,

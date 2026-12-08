@@ -7,7 +7,37 @@ const config = require('../config');
 const { ok, fallo } = require('../utils/resultado');
 const C = require('../constantes');
 const jwt = require('jsonwebtoken');
-const totp = require('../utils/totp');
+const crypto = require('crypto');
+const { enviarCodigo } = require('../utils/correo');
+
+const hashCodigo = (correo, codigo) =>
+  crypto.createHmac('sha256', config.jwtSecret).update(correo + ':' + codigo).digest('hex');
+
+function codigoCorreoValido(codigoToken, correo, codigo) {
+  try {
+    const t = jwt.verify(String(codigoToken || ''), config.jwtSecret, { algorithms: ['HS256'] });
+    if (t.prop !== 'codigo-correo' || t.email !== correo) return false;
+    const a = Buffer.from(t.h, 'hex'), b = Buffer.from(hashCodigo(correo, String(codigo || '').trim()), 'hex');
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+  } catch { return false; }
+}
+
+// Paso 1 del registro normal: envia un codigo de 6 digitos al correo
+async function enviarCodigoRegistro(correoIn) {
+  const correo = String(correoIn || '').trim().toLowerCase();
+  if (!EMAIL.test(correo) || correo.length > 150) return fallo('El correo no es valido.');
+  if (await repo.porCorreo(correo)) return fallo('Ese correo ya esta registrado.');
+  const codigo = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+  try {
+    await enviarCodigo(correo, codigo);
+  } catch (err) {
+    console.error('Error enviando correo:', err.message);
+    return fallo('No se pudo enviar el codigo. Intentalo mas tarde.');
+  }
+  const codigoToken = jwt.sign({ prop: 'codigo-correo', email: correo, h: hashCodigo(correo, codigo) },
+    config.jwtSecret, { algorithm: 'HS256', expiresIn: '10m' });
+  return ok({ codigoToken });
+}
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const entero = v => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null);
@@ -35,14 +65,17 @@ function procesarDescriptor(arr) {
 async function registrar(d = {}) {
   const e = [];
   let pre = null;
-  try {
-    pre = jwt.verify(String(d.registroToken || ''), config.jwtSecret, { algorithms: ['HS256'] });
-    if (pre.prop !== 'registro-google') pre = null;
-  } catch { pre = null; }
-  if (!pre) e.push('Primero verifica tu cuenta de Google.');
-  else if (!totp.verificar(pre.totp, d.codigoTotp)) e.push('El codigo de Google Authenticator no es valido o expiro.');
+  const correo = String(d.correo || '').trim().toLowerCase();
+  if (d.registroToken) {
+    try {
+      pre = jwt.verify(String(d.registroToken), config.jwtSecret, { algorithms: ['HS256'] });
+      if (pre.prop !== 'registro-google' || String(pre.email).toLowerCase() !== correo) pre = null;
+    } catch { pre = null; }
+    if (!pre) e.push('La verificacion de Google no es valida o expiro.');
+  } else if (!codigoCorreoValido(d.codigoToken, correo, d.codigo)) {
+    e.push('El codigo enviado al correo no es valido o expiro.');
+  }
   const nombre = String(d.nombre || '').trim();
-  const correo = pre ? String(pre.email).toLowerCase() : '';
   const telefono = String(d.telefono || '').trim();
   const cp = String(d.cp || '').trim();
   const idRol = C.TIPOS_CUENTA[d.tipoCuenta];
@@ -72,7 +105,7 @@ async function registrar(d = {}) {
   const { hash, salt } = await password.hashear(d.password);
   try {
     const id = await repo.crearRegistro({ nombre, correo, telefono, cp, idEstado, idMunicipio, idLocalidad, localidadTexto, municipioTexto,
-      googleSub: pre.sub, totpSecret: pre.totp,
+      googleSub: pre ? pre.sub : null, totpSecret: null,
       foto: foto.buf, idRol, hash, salt, descriptores });
     return ok({ idPersona: id, estatus: 'Pendiente' });
   } catch (err) {
@@ -160,10 +193,9 @@ async function iniciarRegistroGoogle(credential) {
   if (!datos.email || !datos.email_verified) return fallo('Tu correo de Google no esta verificado.');
   const correo = datos.email.toLowerCase();
   if (await repo.porCorreo(correo) || await repo.porGoogleSub(datos.sub)) return fallo('Ese correo ya esta registrado.');
-  const secreto = totp.generarSecreto();
-  const registroToken = jwt.sign({ prop: 'registro-google', sub: datos.sub, email: correo, totp: secreto },
-    config.jwtSecret, { algorithm: 'HS256', expiresIn: '15m' });
-  return ok({ registroToken, correo, nombre: datos.name || '', secreto, otpauth: totp.uri(secreto, correo) });
+  const registroToken = jwt.sign({ prop: 'registro-google', sub: datos.sub, email: correo },
+    config.jwtSecret, { algorithm: 'HS256', expiresIn: '30m' });
+  return ok({ registroToken, correo, nombre: datos.name || '' });
 }
 
-module.exports = { registrar, login, loginGoogle, crearPrimerAdmin, iniciarRegistroGoogle };
+module.exports = { registrar, login, loginGoogle, crearPrimerAdmin, iniciarRegistroGoogle, enviarCodigoRegistro };

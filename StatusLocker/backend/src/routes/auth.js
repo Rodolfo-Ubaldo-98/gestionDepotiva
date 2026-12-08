@@ -19,7 +19,10 @@ router.get('/tipos-cuenta', (req, res) => res.json(Object.keys(TIPOS_CUENTA)));
 router.post('/registro/google', limiteRegistro, wrap(async (req, res) =>
   enviar(res, await auth.iniciarRegistroGoogle(req.body.credential), 200)));
 
-router.post('/registro', limiteRegistro, wrap(async (req, res) =>
+router.post('/registro/codigo', limiteRegistro, wrap(async (req, res) =>
+  enviar(res, await auth.enviarCodigoRegistro(req.body.correo), 200)));
+
+router.post('/registro', limiteRegistro,
   enviar(res, await auth.registrar(req.body), 201)));
 
 router.post('/login', limiteLogin, wrap(async (req, res) => {
