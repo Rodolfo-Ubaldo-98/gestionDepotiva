@@ -22,7 +22,7 @@ router.post('/registro/google', limiteRegistro, wrap(async (req, res) =>
 router.post('/registro/codigo', limiteRegistro, wrap(async (req, res) =>
   enviar(res, await auth.enviarCodigoRegistro(req.body.correo), 200)));
 
-router.post('/registro', limiteRegistro,
+router.post('/registro', limiteRegistro, wrap(async (req, res) =>
   enviar(res, await auth.registrar(req.body), 201)));
 
 router.post('/login', limiteLogin, wrap(async (req, res) => {
