@@ -65,7 +65,7 @@ async function crearAdministrador(p) {
 }
 
 const cambiarEstatus = (id, estatus, idAprobador) => db.query(
-  `UPDATE persona SET estatus = $2, activo = ($2 = 'Activo'), id_aprobador = $3, fecha_aprobacion = NOW()
+  `UPDATE persona SET estatus = $2::text, activo = ($2::text = 'Activo'), id_aprobador = $3, fecha_aprobacion = NOW()
    WHERE id_persona = $1`, [id, estatus, idAprobador]);
 
 const cambiarRol = (id, idRol) => db.query('UPDATE persona SET id_rol = $2 WHERE id_persona = $1', [id, idRol]);
