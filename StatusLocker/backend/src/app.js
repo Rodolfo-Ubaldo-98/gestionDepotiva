@@ -10,7 +10,8 @@ app.set('trust proxy', 1); // Render está detrás de un proxy
 app.use(helmet());
 // Foto y descriptores en Base64 pueden pesar varios MB
 app.use(express.json({ limit: '10mb' }));
-app.use(cors({ origin: config.frontendUrl, credentials: false }));
+const origenes = String(config.frontendUrl).split(',').map(s => s.trim().replace(/\/+$/, '')).filter(Boolean);
+app.use(cors({ origin: origenes, credentials: false }));
 
 // Comprobación de vida y de conexión a la base
 app.get('/api/health', async (req, res) => {
