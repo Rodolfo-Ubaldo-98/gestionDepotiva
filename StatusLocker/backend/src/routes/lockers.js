@@ -38,7 +38,7 @@ router.post('/lockers/:numero/rentar', requiereRol('Usuario'), wrap(async (req, 
     return err(res, 'Fechas no v\u00e1lidas.');
   const r = await lockers.registrarRenta({
     numero, idPersona: req.usuario.id, nombre: req.usuario.nombre,
-    config.maxLockersPorUsuario
+    fechaInicio, fechaFin, max: config.maxLockersPorUsuario
   });
   r.error ? err(res, r.error) : res.status(201).json({ ok: true });
 }));
