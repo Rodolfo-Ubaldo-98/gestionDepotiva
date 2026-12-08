@@ -54,7 +54,7 @@ async function registrar(d = {}) {
   // POR DEFINIR: ubicación obligatoria cuando los catálogos estén cargados
   const idEstado = entero(d.idEstado), idMunicipio = null, idLocalidad = null;
   const municipioTexto = String(d.municipio || '').trim().slice(0, 100) || null;
-  const localidadTexto
+  const localidadTexto = String(d.localidad || '').trim().slice(0, 100) || null;
   if (!idRol) e.push('El tipo de cuenta debe ser Usuario o Empleado.');
   const msgPass = password.validarFortaleza(d.password);
   if (msgPass) e.push(msgPass);
