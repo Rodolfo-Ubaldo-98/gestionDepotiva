@@ -43,7 +43,8 @@ async function registrar(d = {}) {
   if (!/^\d{10,15}$/.test(telefono)) e.push('El teléfono debe tener entre 10 y 15 dígitos.');
   if (!/^\d{5}$/.test(cp)) e.push('El código postal debe tener 5 dígitos.');
   // POR DEFINIR: ubicación obligatoria cuando los catálogos estén cargados
-  const idEstado = entero(d.idEstado), idMunicipio = entero(d.idMunicipio), idLocalidad = entero(d.idLocalidad);
+  const idEstado = entero(d.idEstado), idMunicipio = entero(d.idMunicipio), idLocalidad = null;
+  const localidadTexto = String(d.localidad || '').trim().slice(0, 100) || null;
   if (!idRol) e.push('El tipo de cuenta debe ser Usuario o Empleado.');
   const msgPass = password.validarFortaleza(d.password);
   if (msgPass) e.push(msgPass);
@@ -60,7 +61,7 @@ async function registrar(d = {}) {
 
   const { hash, salt } = await password.hashear(d.password);
   try {
-    const id = await repo.crearRegistro({ nombre, correo, telefono, cp, idEstado, idMunicipio, idLocalidad,
+    const id = await repo.crearRegistro({ nombre, correo, telefono, cp, idEstado, idMunicipio, idLocalidad, localidadTexto,
       foto: foto.buf, idRol, hash, salt, descriptores });
     return ok({ idPersona: id, estatus: 'Pendiente' });
   } catch (err) {

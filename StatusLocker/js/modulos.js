@@ -15,18 +15,15 @@ $('tabsAuth').onclick = e => {
 };
 
 function llenar(sel, filas) {
-  sel.innerHTML = '<option value="">—</option>' + filas.map(f => `<option value="${f.id}">${esc(f.nombre)}</option>`).join('');
+  const vacio = filas.length ? '—' : 'Sin datos (opcional)';
+  sel.innerHTML = `<option value="">${vacio}</option>` + filas.map(f => `<option value="${f.id}">${esc(f.nombre)}</option>`).join('');
 }
 async function cargarEstados() {
   try { llenar($('rgEstado'), await api.estados()); catalogosCargados = true; } catch { /* sin catálogos */ }
 }
 $('rgEstado').onchange = async () => {
-  llenar($('rgMun'), []); llenar($('rgLoc'), []);
+  llenar($('rgMun'), []);
   if ($('rgEstado').value) try { llenar($('rgMun'), await api.municipios($('rgEstado').value)); } catch { /* ignorar */ }
-};
-$('rgMun').onchange = async () => {
-  llenar($('rgLoc'), []);
-  if ($('rgMun').value) try { llenar($('rgLoc'), await api.localidades($('rgMun').value)); } catch { /* ignorar */ }
 };
 
 // ---------- Cámara y muestras faciales ----------
@@ -92,7 +89,7 @@ $('formRegistro').onsubmit = async e => {
   try {
     await api.registro({
       nombre: $('rgNombre').value.trim(), correo: $('rgCorreo').value.trim(), telefono: $('rgTel').value.trim(), cp: $('rgCP').value.trim(),
-      idEstado: v('rgEstado'), idMunicipio: v('rgMun'), idLocalidad: v('rgLoc'), tipoCuenta: $('rgTipo').value,
+      idEstado: v('rgEstado'), idMunicipio: v('rgMun'), localidad: $('rgLoc').value.trim(), tipoCuenta: $('rgTipo').value,
       password: $('rgPass').value, aceptoPrivacidad: $('rgPriv').checked, foto: fotos[0], descriptores
     });
     apagarCam(); $('formRegistro').reset(); fotos = []; descriptores = []; pintarSlots();

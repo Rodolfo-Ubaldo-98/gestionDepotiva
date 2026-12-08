@@ -2,7 +2,7 @@
 const db = require('../db');
 
 // Columnas seguras: sin foto, huella, hash, salt, CURP ni RFC
-const COLUMNAS_PUBLICAS = `id_persona, nombre, id_estado, id_municipio, id_localidad, cp, telefono, correo,
+const COLUMNAS_PUBLICAS = `id_persona, nombre, id_estado, id_municipio, id_localidad, localidad_texto, cp, telefono, correo,
   id_rol, activo, fecha_registro, estatus, ultimo_acceso, acepto_privacidad, fecha_aceptacion,
   id_aprobador, fecha_aprobacion, numero_empleado`;
 
@@ -21,11 +21,11 @@ async function crearRegistro(p) {
   try {
     await client.query('BEGIN');
     const r = await client.query(
-      `INSERT INTO persona (nombre, id_estado, id_municipio, id_localidad, cp, telefono, correo, foto, id_rol,
+      `INSERT INTO persona (nombre, id_estado, id_municipio, id_localidad, localidad_texto, cp, telefono, correo, foto, id_rol,
          activo, estatus, password_hash, password_salt, acepto_privacidad, fecha_aceptacion)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,FALSE,'Pendiente',$10,$11,TRUE,NOW())
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,FALSE,'Pendiente',$11,$12,TRUE,NOW())
        RETURNING id_persona`,
-      [p.nombre, p.idEstado, p.idMunicipio, p.idLocalidad, p.cp, p.telefono, p.correo, p.foto, p.idRol, p.hash, p.salt]);
+      [p.nombre, p.idEstado, p.idMunicipio, p.idLocalidad, p.localidadTexto, p.cp, p.telefono, p.correo, p.foto, p.idRol, p.hash, p.salt]);
     const id = r.rows[0].id_persona;
     for (const d of p.descriptores)
       await client.query('INSERT INTO persona_rostro (id_persona, descriptor) VALUES ($1,$2)', [id, d]);
