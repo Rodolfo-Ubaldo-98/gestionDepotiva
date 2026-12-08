@@ -53,8 +53,8 @@ async function registrar(d = {}) {
   if (!/^\d{5}$/.test(cp)) e.push('El código postal debe tener 5 dígitos.');
   // POR DEFINIR: ubicación obligatoria cuando los catálogos estén cargados
   const idEstado = entero(d.idEstado), idMunicipio = null, idLocalidad = null;
-  const municipioTexto
-  const localidadTexto = String(d.localidad || '').trim().slice(0, 100) || null;
+  const municipioTexto = String(d.municipio || '').trim().slice(0, 100) || null;
+  const localidadTexto
   if (!idRol) e.push('El tipo de cuenta debe ser Usuario o Empleado.');
   const msgPass = password.validarFortaleza(d.password);
   if (msgPass) e.push(msgPass);
@@ -71,9 +71,9 @@ async function registrar(d = {}) {
 
   const { hash, salt } = await password.hashear(d.password);
   try {
-    idLocalidad, localidadTexto, municipioTexto,
-          googleSub: pre.sub, totpSecret: pre.totp,
-      foto: foto.buf,
+    const id = await repo.crearRegistro({ nombre, correo, telefono, cp, idEstado, idMunicipio, idLocalidad, localidadTexto, municipioTexto,
+      googleSub: pre.sub, totpSecret: pre.totp,
+      foto: foto.buf, idRol, hash, salt, descriptores });
     return ok({ idPersona: id, estatus: 'Pendiente' });
   } catch (err) {
     if (err.code === '23505') return fallo('Ese correo ya está registrado.');
