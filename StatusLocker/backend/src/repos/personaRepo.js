@@ -2,8 +2,8 @@
 const db = require('../db');
 
 // Columnas seguras: sin foto, huella, hash, salt, CURP ni RFC
-id_localidad, localidad_texto, municipio_texto, cp, telefono, correo,
-  id_rol,
+const COLUMNAS_PUBLICAS = `id_persona, nombre, id_estado, id_municipio, id_localidad, localidad_texto, municipio_texto, cp, telefono, correo,
+  id_rol, activo, fecha_registro, estatus, ultimo_acceso, acepto_privacidad, fecha_aceptacion,
   id_aprobador, fecha_aprobacion, numero_empleado`;
 
 const porCorreo = async correo =>
