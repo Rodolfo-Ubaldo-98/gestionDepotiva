@@ -71,7 +71,7 @@
         </div>
         <div class="row g-2">
           <div class="col-12"><label class="form-label">Nombre completo</label><input id="rgNombre" class="form-control" maxlength="100"></div>
-          <input id="rgCorreo" type="email" class="form-control" maxlength="150" readonly>
+          <div class="col-md-6"><label class="form-label">Correo (Google)</label><input id="rgCorreo" type="email" class="form-control" maxlength="150" readonly></div>
           <div class="col-md-6"><label class="form-label">Teléfono</label><input id="rgTel" class="form-control" maxlength="15" inputmode="numeric"></div>
           <div class="col-md-4"><label class="form-label">Estado</label><select id="rgEstado" class="form-select"><option value="">—</option></select></div>
           <div class="col-md-4"><label class="form-label">Municipio</label><input id="rgMun" class="form-control" maxlength="100" placeholder="Escribe tu municipio"></div>
@@ -98,9 +98,9 @@
           <label class="form-check-label small" for="rgPriv">Acepto el aviso de privacidad y el tratamiento de mis datos biométricos (rostro) para fines de acceso.</label></div>
         <div id="rgError" class="alert alert-danger py-2 d-none"></div>
         <button class="btn btn-primary btn-lg w-100" id="btnRegistrar">Enviar registro</button>
-        hasta que un administrador la apruebe.</p>
-                </div>
-              </form>
+        <p class="small text-muted mt-2 mb-0">Tu cuenta quedara <b>Pendiente</b> hasta que un administrador la apruebe.</p>
+        </div>
+      </form>
     </div></div>
   </section>
 

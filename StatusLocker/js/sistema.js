@@ -37,8 +37,8 @@ async function alGoogle(resp) {
 function iniciarGoogle() {
   if (!window.google || !google.accounts) return setTimeout(iniciarGoogle, 300);
   google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: alGoogle });
-  text: 'signin_with', locale: 'es' });
-    google.accounts.id.renderButton($('btnGoogleReg'), { theme: 'outline', size: 'large', text: 'signup_with', locale: 'es' });
+  google.accounts.id.renderButton($('btnGoogle'), { theme: 'outline', size: 'large', text: 'signin_with', locale: 'es' });
+  google.accounts.id.renderButton($('btnGoogleReg'), { theme: 'outline', size: 'large', text: 'signup_with', locale: 'es' });
 }
 iniciarGoogle();
 
