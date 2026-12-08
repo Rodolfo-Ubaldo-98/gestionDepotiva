@@ -10,14 +10,15 @@ function entrar(u) {
   $('vistaAuth').classList.add('d-none');
   $('vistaApp').classList.remove('d-none');
   $('quien').textContent = `${u.nombre} · ${u.rol}`;
-  const items = u.rol === 'Administrador' ? [['lockers', 'Lockers'], ['usuarios', 'Usuarios']]
+  const items = u.rol === 'Administrador' ? [['lockers', 'Lockers'], ['usuarios', 'Usuarios'], ['avisos', 'Avisos'], ['reportes', 'Reportes']]
     : u.rol === 'Usuario' ? [['lockers', 'Rentar / Mis lockers']]
-    : [['lockers', 'Lockers']];
+    : u.rol === 'Empleado' ? [['lockers', 'Lockers']]
+    : [['lockers', 'Lockers'], ['avisos', 'Avisos']];
   $('menu').innerHTML = items.map(([v, t]) => `<li class="nav-item"><a href="#" class="nav-link text-white p-0" data-v="${v}">${t}</a></li>`).join('');
   $('menu').onclick = e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); ir(a.dataset.v, u); } };
   ir(items[0][0], u);
 }
-function ir(v, u) { ({ lockers: () => vLockers(u), usuarios: vUsuarios })[v](); }
+function ir(v, u) { ({ lockers: () => vLockers(u), usuarios: vUsuarios, avisos: () => vAvisos(), reportes: () => vReportes() })[v](); }
 
 $('btnSalir').onclick = () => { api.cerrarSesion(); location.reload(); };
 window.alExpirarSesion = () => location.reload();
@@ -69,11 +70,7 @@ function rentar(l, u) {
     .catch(x => aviso(x.message));
 }
 
-function detalle(l) {
-  const datos = [l.nombre_ocupante, l.nombre_propietario && `Propietario: ${l.nombre_propietario}`, l.numero_accion && `Acción: ${l.numero_accion}`,
-    l.fecha_inicio && `${l.fecha_inicio} a ${l.fecha_fin || '—'}`, l.recibo && `Recibo: ${l.recibo}`].filter(Boolean).join(' · ');
-  aviso(`Locker ${l.numero} (${l.seccion}): ${l.estado}${datos ? ' — ' + datos : ''}`);
-}
+function detalle(l) { abrirLocker(l); }
 
 // ---------- Usuarios (Administrador) ----------
 async function vUsuarios() {
