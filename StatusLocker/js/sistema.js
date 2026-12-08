@@ -11,14 +11,14 @@ function entrar(u) {
   $('vistaApp').classList.remove('d-none');
   $('quien').textContent = `${u.nombre} · ${u.rol}`;
   const items = u.rol === 'Administrador' ? [['lockers', 'Lockers'], ['usuarios', 'Usuarios'], ['avisos', 'Avisos'], ['reportes', 'Reportes']]
-    : u.rol === 'Usuario' ? [['lockers', 'Rentar / Mis lockers']]
+    : u.rol === 'Usuario' ? [['lockers', 'Rentar / Mis lockers'], ['mispagos', 'Mis pagos']]
     : u.rol === 'Empleado' ? [['lockers', 'Lockers']]
     : [['lockers', 'Lockers'], ['avisos', 'Avisos']];
   $('menu').innerHTML = items.map(([v, t]) => `<li class="nav-item"><a href="#" class="nav-link text-white p-0" data-v="${v}">${t}</a></li>`).join('');
   $('menu').onclick = e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); ir(a.dataset.v, u); } };
   ir(items[0][0], u);
 }
-function ir(v, u) { ({ lockers: () => vLockers(u), usuarios: vUsuarios, avisos: () => vAvisos(), reportes: () => vReportes() })[v](); }
+function ir(v, u) { ({ lockers: () => vLockers(u), usuarios: vUsuarios, avisos: () => vAvisos(), reportes: () => vReportes(), mispagos: () => vMisPagos() })[v](); }
 
 $('btnSalir').onclick = () => { api.cerrarSesion(); location.reload(); };
 window.alExpirarSesion = () => location.reload();

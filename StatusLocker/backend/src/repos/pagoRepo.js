@@ -50,4 +50,9 @@ const ingresosPorSeccion = async anio => (await db.query(
   `SELECT l.seccion, COALESCE(SUM(p.monto_calculado), 0)::float AS total, COUNT(*)::int AS pagos
    FROM pago p JOIN locker l ON l.id_locker = p.id_locker WHERE p.anio = $1 GROUP BY l.seccion`, [anio])).rows;
 
-module.exports = { registrarPago, pagosDeLocker, avisos, marcarLeido, ingresosPorSeccion };
+const pagosDePersona = async idPersona => (await db.query(
+  `SELECT p.id_pago, l.numero AS locker, p.metodo, p.monto_calculado::float AS monto, p.fecha_pago, p.anio, p.recibo
+   FROM pago p JOIN locker l ON l.id_locker = p.id_locker
+   WHERE p.id_persona = $1 ORDER BY p.fecha_pago DESC`, [idPersona])).rows;
+
+module.exports = { registrarPago, pagosDeLocker, pagosDePersona, avisos, marcarLeido, ingresosPorSeccion };

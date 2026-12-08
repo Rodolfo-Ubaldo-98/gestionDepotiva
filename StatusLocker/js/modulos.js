@@ -191,6 +191,22 @@ async function pintarPagos(l) {
   };
 }
 
+// ---------- Mis pagos (Usuario) ----------
+async function vMisPagos() {
+  const c = $('contenido');
+  c.onclick = null;
+  c.innerHTML = '<p class="text-muted">Cargando pagos…</p>';
+  let lista;
+  try { lista = await api.misPagos(); } catch (x) { c.innerHTML = `<div class="alert alert-danger">${esc(x.message)}</div>`; return; }
+  const total = lista.reduce((s, p) => s + p.monto, 0);
+  c.innerHTML = `<h5 class="mb-3">Mis pagos</h5>
+    <p class="text-muted">Los pagos los registra el administrador o el dueño al recibirlos. Total pagado: <b>${dinero(total)}</b></p>
+    <table class="table table-sm bg-white"><thead><tr><th>Recibo</th><th>Locker</th><th>Año</th><th>Método</th><th>Monto</th><th>Fecha</th></tr></thead><tbody>
+    ${lista.length ? lista.map(p => `<tr><td>${esc(p.recibo)}</td><td>${p.locker}</td><td>${p.anio}</td><td>${esc(p.metodo)}</td><td>${dinero(p.monto)}</td><td>${new Date(p.fecha_pago).toLocaleDateString('es-MX')}</td></tr>`).join('')
+      : '<tr><td colspan="6" class="text-muted">Aún no tienes pagos registrados.</td></tr>'}
+    </tbody></table>`;
+}
+
 // ---------- Avisos ----------
 async function vAvisos() {
   const c = $('contenido');

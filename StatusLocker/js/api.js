@@ -108,6 +108,7 @@
     cambiarEstadoLocker: (numero, datos) => llamar('PUT', `/api/lockers/${numero}/estado`, datos),
     registrarPago: (numero, datos) => llamar('POST', `/api/lockers/${numero}/pagos`, datos),
     pagos: numero => llamar('GET', `/api/lockers/${numero}/pagos`),
+    misPagos: () => llamar('GET', '/api/lockers/mis-pagos'),
     avisos: noLeidos => llamar('GET', '/api/avisos' + qs({ noLeidos: noLeidos ? 'true' : '' })),
     marcarAvisoLeido: id => llamar('PUT', `/api/avisos/${id}/leido`),
     reporteIngresos: anio => llamar('GET', '/api/reportes/ingresos' + qs({ anio }))

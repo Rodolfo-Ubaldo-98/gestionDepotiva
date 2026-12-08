@@ -29,6 +29,10 @@ router.get('/lockers', wrap(async (req, res) => {
 
 router.get('/lockers/resumen', wrap(async (req, res) => res.json(await lockers.conteo())));
 
+// El Usuario consulta solo sus propios pagos
+router.get('/lockers/mis-pagos', requiereRol('Usuario'), wrap(async (req, res) =>
+  res.json(await pagos.pagosDePersona(req.usuario.id))));
+
 // Cliente (Usuario) renta un locker Disponible
 router.post('/lockers/:numero/rentar', requiereRol('Usuario'), wrap(async (req, res) => {
   const numero = entero(req.params.numero);
