@@ -11,6 +11,7 @@ async function registrarPago(d) {
        WHERE l.numero = $1 FOR UPDATE OF l`, [d.numero])).rows[0];
     if (!l) { await c.query('ROLLBACK'); return { error: 'El locker no existe.' }; }
     if (l.estado !== 'Rentado' || !l.id_asignacion) { await c.query('ROLLBACK'); return { error: 'Solo se registran pagos en lockers Rentados.' }; }
+    if (d.soloPersona && l.id_persona !== d.soloPersona) { await c.query('ROLLBACK'); return { error: 'Solo puedes registrar pagos de tus propios lockers.' }; }
     const t = (await c.query('SELECT id_tarifa FROM tarifa_renta WHERE monto = $1', [d.costo])).rows[0];
     if (!t) { await c.query('ROLLBACK'); return { error: 'La tarifa no existe.' }; }
 

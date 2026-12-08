@@ -162,10 +162,17 @@ async function abrirLocker(l) {
   if (l.estado === 'Rentado') pintarPagos(l);
 }
 
+function abrirPagoUsuario(l) {
+  $('mlTitulo').textContent = `Mi locker ${l.numero} · Sección ${l.seccion}`;
+  $('mlCuerpo').innerHTML = '<div id="lkPagos"></div>';
+  modalLocker.show();
+  pintarPagos(l);
+}
+
 async function pintarPagos(l) {
   const cont = $('lkPagos');
   let lista = [];
-  try { lista = await api.pagos(l.numero); } catch { /* sin pagos */ }
+  try { lista = api.usuario().rol === 'Usuario' ? (await api.misPagos()).filter(p => p.locker == l.numero) : await api.pagos(l.numero); } catch { /* sin pagos */ }
   cont.innerHTML = `
     <hr><h6 class="fw-bold">Pagos de renta</h6>
     <form id="formPago" class="row g-2 align-items-end">

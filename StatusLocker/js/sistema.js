@@ -57,6 +57,7 @@ async function vLockers(u) {
     const b = e.target.closest('button'); if (!b) return;
     const l = lista.find(x => x.numero == b.dataset.n);
     if (u.rol === 'Usuario' && l.estado === 'Disponible') return rentar(l, u);
+    if (u.rol === 'Usuario' && l.mio) return abrirPagoUsuario(l);
     if (gestor) return detalle(l);
     aviso(`Locker ${l.numero}: ${l.estado}`);
   };
