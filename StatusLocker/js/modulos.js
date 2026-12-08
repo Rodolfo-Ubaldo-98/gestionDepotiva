@@ -21,10 +21,6 @@ function llenar(sel, filas) {
 async function cargarEstados() {
   try { llenar($('rgEstado'), await api.estados()); catalogosCargados = true; } catch { /* sin catálogos */ }
 }
-$('rgEstado').onchange = async () => {
-  llenar($('rgMun'), []);
-  if ($('rgEstado').value) try { llenar($('rgMun'), await api.municipios($('rgEstado').value)); } catch { /* ignorar */ }
-};
 
 // ---------- Cámara y muestras faciales ----------
 const MUESTRAS = 3;
@@ -80,6 +76,26 @@ $('btnCap').onclick = async () => {
   finally { $('btnCap').disabled = !stream; }
 };
 
+// ---------- Registro con Google + Google Authenticator (TOTP) ----------
+let registroToken = null;
+window.alGoogleRegistro = async resp => {
+  mostrarError('rgError', '');
+  try {
+    const r = await api.registroGoogle(resp.credential);
+    registroToken = r.registroToken;
+    $('rgCorreo').value = r.correo;
+    if (!$('rgNombre').value) $('rgNombre').value = r.nombre || '';
+    $('totpClave').textContent = r.secreto;
+    $('qrTotp').innerHTML = '';
+    if (window.QRCode) new QRCode($('qrTotp'), { text: r.otpauth, width: 160, height: 160 });
+    $('regPaso1').classList.add('d-none'); $('regDatos').classList.remove('d-none');
+  } catch (x) { mostrarError('rgError', x.mensajes ? x.mensajes.join(' ') : x.message); }
+};
+function reiniciarRegistro() {
+  registroToken = null;
+  $('regPaso1').classList.remove('d-none'); $('regDatos').classList.add('d-none');
+}
+
 $('formRegistro').onsubmit = async e => {
   e.preventDefault(); mostrarError('rgError', '');
   if ($('rgPass').value !== $('rgPass2').value) return mostrarError('rgError', 'Las contraseñas no coinciden.');
@@ -88,11 +104,11 @@ $('formRegistro').onsubmit = async e => {
   $('btnRegistrar').disabled = true;
   try {
     await api.registro({
-      nombre: $('rgNombre').value.trim(), correo: $('rgCorreo').value.trim(), telefono: $('rgTel').value.trim(), cp: $('rgCP').value.trim(),
-      idEstado: v('rgEstado'), idMunicipio: v('rgMun'), localidad: $('rgLoc').value.trim(), tipoCuenta: $('rgTipo').value,
+      nombre: $('rgNombre').value.trim(), registroToken, codigoTotp: $('rgTotp').value.trim(), telefono: $('rgTel').value.trim(), cp: $('rgCP').value.trim(),
+      idEstado: v('rgEstado'), municipio: $('rgMun').value.trim(), localidad: $('rgLoc').value.trim(), tipoCuenta: $('rgTipo').value,
       password: $('rgPass').value, aceptoPrivacidad: $('rgPriv').checked, foto: fotos[0], descriptores
     });
-    apagarCam(); $('formRegistro').reset(); fotos = []; descriptores = []; pintarSlots();
+    apagarCam(); $('formRegistro').reset(); fotos = []; descriptores = []; pintarSlots(); reiniciarRegistro();
     document.querySelector('#tabsAuth [data-t="login"]').click();
     aviso('Registro enviado. Un administrador debe aprobar tu cuenta.');
   } catch (x) { mostrarError('rgError', x.mensajes ? x.mensajes.join(' ') : x.message); }

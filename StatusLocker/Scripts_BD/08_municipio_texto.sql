@@ -1,0 +1,1 @@
+ALTER TABLE persona ADD COLUMN IF NOT EXISTS municipio_texto VARCHAR(100);

@@ -6,6 +6,8 @@ const token = require('../utils/token');
 const config = require('../config');
 const { ok, fallo } = require('../utils/resultado');
 const C = require('../constantes');
+const jwt = require('jsonwebtoken');
+const totp = require('../utils/totp');
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const entero = v => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null);
@@ -32,8 +34,15 @@ function procesarDescriptor(arr) {
 // Registro público: solo Usuario o Empleado, siempre Pendiente
 async function registrar(d = {}) {
   const e = [];
+  let pre = null;
+  try {
+    pre = jwt.verify(String(d.registroToken || ''), config.jwtSecret, { algorithms: ['HS256'] });
+    if (pre.prop !== 'registro-google') pre = null;
+  } catch { pre = null; }
+  if (!pre) e.push('Primero verifica tu cuenta de Google.');
+  else if (!totp.verificar(pre.totp, d.codigoTotp)) e.push('El codigo de Google Authenticator no es valido o expiro.');
   const nombre = String(d.nombre || '').trim();
-  const correo = String(d.correo || '').trim().toLowerCase();
+  const correo = pre ? String(pre.email).toLowerCase() : '';
   const telefono = String(d.telefono || '').trim();
   const cp = String(d.cp || '').trim();
   const idRol = C.TIPOS_CUENTA[d.tipoCuenta];
@@ -43,7 +52,8 @@ async function registrar(d = {}) {
   if (!/^\d{10,15}$/.test(telefono)) e.push('El teléfono debe tener entre 10 y 15 dígitos.');
   if (!/^\d{5}$/.test(cp)) e.push('El código postal debe tener 5 dígitos.');
   // POR DEFINIR: ubicación obligatoria cuando los catálogos estén cargados
-  const idEstado = entero(d.idEstado), idMunicipio = entero(d.idMunicipio), idLocalidad = null;
+  const idEstado = entero(d.idEstado), idMunicipio = null, idLocalidad = null;
+  const municipioTexto
   const localidadTexto = String(d.localidad || '').trim().slice(0, 100) || null;
   if (!idRol) e.push('El tipo de cuenta debe ser Usuario o Empleado.');
   const msgPass = password.validarFortaleza(d.password);
@@ -61,8 +71,9 @@ async function registrar(d = {}) {
 
   const { hash, salt } = await password.hashear(d.password);
   try {
-    const id = await repo.crearRegistro({ nombre, correo, telefono, cp, idEstado, idMunicipio, idLocalidad, localidadTexto,
-      foto: foto.buf, idRol, hash, salt, descriptores });
+    idLocalidad, localidadTexto, municipioTexto,
+          googleSub: pre.sub, totpSecret: pre.totp,
+      foto: foto.buf,
     return ok({ idPersona: id, estatus: 'Pendiente' });
   } catch (err) {
     if (err.code === '23505') return fallo('Ese correo ya está registrado.');
@@ -136,4 +147,23 @@ async function crearPrimerAdmin(d = {}) {
   return ok({ idPersona: await repo.crearAdministrador({ nombre, correo, hash, salt }) });
 }
 
-module.exports = { registrar, login, loginGoogle, crearPrimerAdmin };
+// Paso 1 del registro: valida la cuenta de Google y entrega un secreto TOTP para Google Authenticator
+async function iniciarRegistroGoogle(credential) {
+  if (!clienteGoogle) return fallo('El inicio de sesion con Google no esta configurado.');
+  let datos;
+  try {
+    const t = await clienteGoogle.verifyIdToken({ idToken: String(credential || ''), audience: config.googleClientId });
+    datos = t.getPayload();
+  } catch {
+    return fallo('No se pudo validar la cuenta de Google.');
+  }
+  if (!datos.email || !datos.email_verified) return fallo('Tu correo de Google no esta verificado.');
+  const correo = datos.email.toLowerCase();
+  if (await repo.porCorreo(correo) || await repo.porGoogleSub(datos.sub)) return fallo('Ese correo ya esta registrado.');
+  const secreto = totp.generarSecreto();
+  const registroToken = jwt.sign({ prop: 'registro-google', sub: datos.sub, email: correo, totp: secreto },
+    config.jwtSecret, { algorithm: 'HS256', expiresIn: '15m' });
+  return ok({ registroToken, correo, nombre: datos.name || '', secreto, otpauth: totp.uri(secreto, correo) });
+}
+
+module.exports = { registrar, login, loginGoogle, crearPrimerAdmin, iniciarRegistroGoogle };

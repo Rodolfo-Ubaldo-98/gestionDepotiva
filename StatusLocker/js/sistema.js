@@ -30,13 +30,15 @@ $('formLogin').onsubmit = async e => {
 };
 
 async function alGoogle(resp) {
+  if (!$('formRegistro').classList.contains('d-none')) return window.alGoogleRegistro(resp);
   mostrarError('lgError', '');
   try { entrar(await api.loginGoogle(resp.credential)); } catch (x) { mostrarError('lgError', x.message); }
 }
 function iniciarGoogle() {
   if (!window.google || !google.accounts) return setTimeout(iniciarGoogle, 300);
   google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: alGoogle });
-  google.accounts.id.renderButton($('btnGoogle'), { theme: 'outline', size: 'large', text: 'signin_with', locale: 'es' });
+  text: 'signin_with', locale: 'es' });
+    google.accounts.id.renderButton($('btnGoogleReg'), { theme: 'outline', size: 'large', text: 'signup_with', locale: 'es' });
 }
 iniciarGoogle();
 

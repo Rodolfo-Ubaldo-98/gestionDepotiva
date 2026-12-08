@@ -1,0 +1,1 @@
+ALTER TABLE persona ADD COLUMN IF NOT EXISTS totp_secret VARCHAR(64);
