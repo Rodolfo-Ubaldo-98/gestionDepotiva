@@ -83,14 +83,17 @@ window.alGoogleRegistro = async resp => {
   try {
     const r = await api.registroGoogle(resp.credential);
     registroToken = r.registroToken; codigoToken = null;
-    $('rgCorreo').value = r.correo; $('rgCorreo').readOnly = true;
+    $('rgCorreo').value = r.correo;
     if (!$('rgNombre').value) $('rgNombre').value = r.nombre || '';
-    $('rgCodigoBox').classList.add('d-none');
+    $('rgCampos').classList.add('d-none');
+    $('rgGoogleInfo').innerHTML = `<b>${esc(r.nombre || '')}</b><br>${esc(r.correo)}<br><span class="small">Datos obtenidos de Google. Solo falta capturar tus fotos.</span> <a href="#" id="rgQuitarGoogle">Usar otros datos</a>`;
+    $('rgGoogleInfo').classList.remove('d-none');
+    $('rgQuitarGoogle').onclick = ev => { ev.preventDefault(); reiniciarRegistro(); };
   } catch (x) { mostrarError('rgError', x.mensajes ? x.mensajes.join(' ') : x.message); }
 };
 function reiniciarRegistro() {
   registroToken = null; codigoToken = null;
-  $('rgCorreo').readOnly = false; $('rgCodigoBox').classList.remove('d-none');
+  $('rgCampos').classList.remove('d-none'); $('rgGoogleInfo').classList.add('d-none');
 }
 $('btnEnviarCodigo').onclick = async () => {
   mostrarError('rgError', '');
@@ -105,13 +108,14 @@ $('btnEnviarCodigo').onclick = async () => {
 
 $('formRegistro').onsubmit = async e => {
   e.preventDefault(); mostrarError('rgError', '');
-  if ($('rgPass').value !== $('rgPass2').value) return mostrarError('rgError', 'Las contraseñas no coinciden.');
+  if (!registroToken && $('rgPass').value !== $('rgPass2').value) return mostrarError('rgError', 'Las contraseñas no coinciden.');
   if (fotos.length !== MUESTRAS) return mostrarError('rgError', `Captura las ${MUESTRAS} muestras faciales.`);
   const v = id => $(id).value || undefined;
   $('btnRegistrar').disabled = true;
   try {
     await api.registro({
-      correo: $('rgCorreo').value.trim(), registroToken, codigoToken, codigo: $('rgCodigo').value.trim(),
+      nombre: $('rgNombre').value.trim(), correo: $('rgCorreo').value.trim(), registroToken, codigoToken, codigo: $('rgCodigo').value.trim(),
+      telefono: $('rgTel').value.trim(), cp: $('rgCP').value.trim(),
       idEstado: v('rgEstado'), municipio: $('rgMun').value.trim(), localidad: $('rgLoc').value.trim(), tipoCuenta: $('rgTipo').value,
       password: $('rgPass').value, aceptoPrivacidad: $('rgPriv').checked, foto: fotos[0], descriptores
     });

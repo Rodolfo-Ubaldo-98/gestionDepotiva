@@ -21,7 +21,15 @@ router.get('/admin/usuarios', wrap(async (req, res) => {
   res.json({ total, pagina, tamano, usuarios: rows });
 }));
 
-router.get('/admin/usuarios/:id', wrap(async (req, res) => {
+router.get('/admin/usuarios/:id/foto', wrap(async (req, res) => {
+  const id = entero(req.params.id);
+  const foto = id && await repo.fotoDe(id);
+  if (!foto) return res.status(404).json({ error: 'Sin foto' });
+  const png = foto[0] === 0x89 && foto[1] === 0x50;
+  res.set('Content-Type', png ? 'image/png' : 'image/jpeg').set('Cache-Control', 'private, max-age=300').send(foto);
+}));
+
+router.get('/admin/usuarios/:id', wrap(
   const id = entero(req.params.id);
   const p = id && await repo.porId(id);
   if (!p) return res.status(404).json({ error: 'Usuario no encontrado' });

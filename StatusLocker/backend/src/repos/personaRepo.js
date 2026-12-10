@@ -15,7 +15,10 @@ const porGoogleSub = async sub =>
 const porId = async id =>
   (await db.query(`SELECT ${COLUMNAS_PUBLICAS} FROM persona WHERE id_persona = $1`, [id])).rows[0] || null;
 
-// Registro atómico: persona + 3 rostros en una sola transacción
+const fotoDe = async id =>
+  (await db.query('SELECT foto FROM persona WHERE id_persona = $1', [id])).rows[0]?.foto || null;
+
+// Registro atómico: persona + 3 rostros
 async function crearRegistro(p) {
   const client = await db.pool.connect();
   try {
@@ -98,5 +101,5 @@ const resumen = async () =>
 module.exports = {
   porCorreo, porGoogleSub, porId, crearRegistro, registrarFallo, registrarAcceso,
   contarAdministradores, contarAdministradoresActivos, crearAdministrador, cambiarEstatus, cambiarRol,
-  vincularGoogle, listar, resumen
+  vincularGoogle, listar, resumen, fotoDe
 };

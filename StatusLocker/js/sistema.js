@@ -82,10 +82,14 @@ async function vUsuarios() {
   let r;
   try { r = await api.admin.usuarios({ tamano: 100 }); } catch (x) { c.innerHTML = `<div class="alert alert-danger">${esc(x.message)}</div>`; return; }
   const id = p => p.id_persona ?? p.idPersona ?? p.id;
-  c.innerHTML = `<table class="table table-sm bg-white align-middle"><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estatus</th><th></th></tr></thead><tbody>
-    ${r.usuarios.map(p => `<tr><td>${esc(p.nombre)}</td><td>${esc(p.correo)}</td><td>${esc(p.rol ?? p.id_rol)}</td><td>${esc(p.estatus)}</td>
+  c.innerHTML = `<table class="table table-sm bg-white align-middle"><thead><tr><th>Foto</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estatus</th><th></th></tr></thead><tbody>
+    ${r.usuarios.map(p => `<tr><td><img data-foto="${id(p)}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:50%;background:#e9ecef"></td><td>${esc(p.nombre)}</td><td>${esc(p.correo)}</td><td>${esc(p.rol ?? p.id_rol)}</td><td>${esc(p.estatus)}</td>
       <td class="text-end">${['Activo', 'Rechazado', 'Inactivo'].filter(e => e !== p.estatus).map(e => `<button class="btn btn-sm btn-outline-secondary ms-1" data-id="${id(p)}" data-e="${e}">${e}</button>`).join('')}</td></tr>`).join('')}
     </tbody></table>`;
+  c.querySelectorAll('img[data-foto]').forEach(async im => {
+    const u = await api.admin.foto(im.dataset.foto);
+    if (u) im.src = u;
+  });
   c.onclick = async e => {
     const b = e.target.closest('button[data-e]'); if (!b) return;
     try { await api.admin.cambiarEstatus(b.dataset.id, b.dataset.e); aviso('Estatus actualizado.'); vUsuarios(); }

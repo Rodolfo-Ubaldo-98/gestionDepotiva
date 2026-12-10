@@ -75,23 +75,23 @@ async function registrar(d = {}) {
   } else if (!codigoCorreoValido(d.codigoToken, correo, d.codigo)) {
     e.push('El codigo enviado al correo no es valido o expiro.');
   }
-  const nombre = String(d.nombre || '').trim();
+  const nombre = String(d.nombre || (pre && pre.nombre) || '').trim();
   const telefono = String(d.telefono || '').trim();
   const cp = String(d.cp || '').trim();
-  const idRol = C.TIPOS_CUENTA[d.tipoCuenta];
+  const idRol = C.TIPOS_CUENTA[d.tipoCuenta || (pre ? 'Usuario' : '')];
 
   if (!nombre || nombre.length > 100) e.push('El nombre es obligatorio (máximo 100 caracteres).');
   if (!EMAIL.test(correo) || correo.length > 150) e.push('El correo no es válido.');
-  if (!/^\d{10,15}$/.test(telefono)) e.push('El teléfono debe tener entre 10 y 15 dígitos.');
-  if (!/^\d{5}$/.test(cp)) e.push('El código postal debe tener 5 dígitos.');
+  if ((!pre || telefono) && !/^\d{10,15}$/.test(telefono)) e.push('El teléfono debe tener entre 10 y 15 dígitos.');
+  if ((!pre || cp) && !/^\d{5}$/.test(cp)) e.push('El código postal debe tener 5 dígitos.');
   // POR DEFINIR: ubicación obligatoria cuando los catálogos estén cargados
   const idEstado = entero(d.idEstado), idMunicipio = null, idLocalidad = null;
   const municipioTexto = String(d.municipio || '').trim().slice(0, 100) || null;
   const localidadTexto = String(d.localidad || '').trim().slice(0, 100) || null;
   if (!idRol) e.push('El tipo de cuenta debe ser Usuario o Empleado.');
-  const msgPass = password.validarFortaleza(d.password);
+  const msgPass = pre ? null : password.validarFortaleza(d.password);
   if (msgPass) e.push(msgPass);
-  if (d.aceptoPrivacidad !== true) e.push('Debes aceptar el aviso de privacidad y el consentimiento biométrico.');
+  if (d.aceptoPrivacidad
 
   const foto = procesarFoto(d.foto);
   if (foto.error) e.push(foto.error);
@@ -102,9 +102,9 @@ async function registrar(d = {}) {
 
   if (await repo.porCorreo(correo)) return fallo('Ese correo ya está registrado.');
 
-  const { hash, salt } = await password.hashear(d.password);
+  const { hash, salt } = await password.hashear(pre ? crypto.randomBytes(24).toString('base64') + 'Aa1!' : d.password);
   try {
-    const id = await repo.crearRegistro({ nombre, correo, telefono, cp, idEstado, idMunicipio, idLocalidad, localidadTexto, municipioTexto,
+    const id = await repo.crearRegistro(
       googleSub: pre ? pre.sub : null, totpSecret: null,
       foto: foto.buf, idRol, hash, salt, descriptores });
     return ok({ idPersona: id, estatus: 'Pendiente' });
@@ -193,7 +193,7 @@ async function iniciarRegistroGoogle(credential) {
   if (!datos.email || !datos.email_verified) return fallo('Tu correo de Google no esta verificado.');
   const correo = datos.email.toLowerCase();
   if (await repo.porCorreo(correo) || await repo.porGoogleSub(datos.sub)) return fallo('Ese correo ya esta registrado.');
-  const registroToken = jwt.sign({ prop: 'registro-google', sub: datos.sub, email: correo },
+  { prop: 'registro-google', sub: datos.sub, email: correo, nombre: datos.name || '' },
     config.jwtSecret, { algorithm: 'HS256', expiresIn: '30m' });
   return ok({ registroToken, correo, nombre: datos.name || '' });
 }

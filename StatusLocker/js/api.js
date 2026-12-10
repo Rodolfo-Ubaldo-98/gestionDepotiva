@@ -97,6 +97,11 @@
       resumen: () => llamar('GET', '/api/admin/resumen'),
       usuarios: filtros => llamar('GET', '/api/admin/usuarios' + qs(filtros)),
       usuario: id => llamar('GET', '/api/admin/usuarios/' + id),
+      async foto(id) {
+        const r = await fetch(BASE + `/api/admin/usuarios/${id}/foto`, { headers: { Authorization: 'Bearer ' + token() } });
+        if (!r.ok) return null;
+        return URL.createObjectURL(await r.blob());
+      },
       cambiarEstatus: (id, estatus) => llamar('PUT', `/api/admin/usuarios/${id}/estatus`, { estatus }),
       cambiarRol: (id, rol) => llamar('PUT', `/api/admin/usuarios/${id}/rol`, { rol })
     },
