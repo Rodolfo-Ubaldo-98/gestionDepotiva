@@ -29,7 +29,7 @@ router.get('/admin/usuarios/:id/foto', wrap(async (req, res) => {
   res.set('Content-Type', png ? 'image/png' : 'image/jpeg').set('Cache-Control', 'private, max-age=300').send(foto);
 }));
 
-router.get('/admin/usuarios/:id', wrap(
+router.get('/admin/usuarios/:id', wrap(async (req, res) => {
   const id = entero(req.params.id);
   const p = id && await repo.porId(id);
   if (!p) return res.status(404).json({ error: 'Usuario no encontrado' });
