@@ -76,13 +76,13 @@ $('btnCap').onclick = async () => {
   finally { $('btnCap').disabled = !stream; }
 };
 
-// ---------- Registro: datos normales + codigo por correo (Google opcional) ----------
-let registroToken = null, codigoToken = null;
+// ---------- Registro: datos normales (Google opcional) ----------
+let registroToken = null;
 window.alGoogleRegistro = async resp => {
   mostrarError('rgError', '');
   try {
     const r = await api.registroGoogle(resp.credential);
-    registroToken = r.registroToken; codigoToken = null;
+    registroToken = r.registroToken;
     $('rgCorreo').value = r.correo;
     if (!$('rgNombre').value) $('rgNombre').value = r.nombre || '';
     $('rgCampos').classList.add('d-none');
@@ -92,20 +92,9 @@ window.alGoogleRegistro = async resp => {
   } catch (x) { mostrarError('rgError', x.mensajes ? x.mensajes.join(' ') : x.message); }
 };
 function reiniciarRegistro() {
-  registroToken = null; codigoToken = null;
+  registroToken = null;
   $('rgCampos').classList.remove('d-none'); $('rgGoogleInfo').classList.add('d-none');
 }
-$('btnEnviarCodigo').onclick = async () => {
-  mostrarError('rgError', '');
-  $('btnEnviarCodigo').disabled = true;
-  try {
-    const r = await api.enviarCodigoRegistro($('rgCorreo').value.trim());
-    codigoToken = r.codigoToken;
-    aviso('Te enviamos un código a tu correo. Vence en 10 minutos.');
-  } catch (x) { mostrarError('rgError', x.mensajes ? x.mensajes.join(' ') : x.message); }
-  finally { $('btnEnviarCodigo').disabled = false; }
-};
-
 $('formRegistro').onsubmit = async e => {
   e.preventDefault(); mostrarError('rgError', '');
   if (!registroToken && $('rgPass').value !== $('rgPass2').value) return mostrarError('rgError', 'Las contraseñas no coinciden.');
@@ -114,7 +103,7 @@ $('formRegistro').onsubmit = async e => {
   $('btnRegistrar').disabled = true;
   try {
     await api.registro({
-      nombre: $('rgNombre').value.trim(), correo: $('rgCorreo').value.trim(), registroToken, codigoToken, codigo: $('rgCodigo').value.trim(),
+      nombre: $('rgNombre').value.trim(), correo: $('rgCorreo').value.trim(), registroToken,
       telefono: $('rgTel').value.trim(), cp: $('rgCP').value.trim(),
       idEstado: v('rgEstado'), municipio: $('rgMun').value.trim(), localidad: $('rgLoc').value.trim(), tipoCuenta: $('rgTipo').value,
       password: $('rgPass').value, aceptoPrivacidad: $('rgPriv').checked, foto: fotos[0], descriptores

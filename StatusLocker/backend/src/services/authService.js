@@ -8,42 +8,12 @@ const { ok, fallo } = require('../utils/resultado');
 const C = require('../constantes');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
-const { enviarCodigo } = require('../utils/correo');
-
-const hashCodigo = (correo, codigo) =>
-  crypto.createHmac('sha256', config.jwtSecret).update(correo + ':' + codigo).digest('hex');
-
-function codigoCorreoValido(codigoToken, correo, codigo) {
-  try {
-    const t = jwt.verify(String(codigoToken || ''), config.jwtSecret, { algorithms: ['HS256'] });
-    if (t.prop !== 'codigo-correo' || t.email !== correo) return false;
-    const a = Buffer.from(t.h, 'hex'), b = Buffer.from(hashCodigo(correo, String(codigo || '').trim()), 'hex');
-    return a.length === b.length && crypto.timingSafeEqual(a, b);
-  } catch { return false; }
-}
-
-// Paso 1 del registro normal: envia un codigo de 6 digitos al correo
-async function enviarCodigoRegistro(correoIn) {
-  const correo = String(correoIn || '').trim().toLowerCase();
-  if (!EMAIL.test(correo) || correo.length > 150) return fallo('El correo no es valido.');
-  if (await repo.porCorreo(correo)) return fallo('Ese correo ya esta registrado.');
-  const codigo = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
-  try {
-    await enviarCodigo(correo, codigo);
-  } catch (err) {
-    console.error('Error enviando correo:', err.message);
-    return fallo('No se pudo enviar el codigo. Intentalo mas tarde.');
-  }
-  const codigoToken = jwt.sign({ prop: 'codigo-correo', email: correo, h: hashCodigo(correo, codigo) },
-    config.jwtSecret, { algorithm: 'HS256', expiresIn: '10m' });
-  return ok({ codigoToken });
-}
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const entero = v => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null);
 
 // Foto en Base64 (con o sin prefijo data:) -> Buffer validado por tamaño y firma de imagen
-function procesarFoto(b64) {
+function procesarFoto
   if (typeof b64 !== 'string' || !b64) return { error: 'La foto es obligatoria.' };
   const buf = Buffer.from(b64.replace(/^data:image\/(jpeg|png);base64,/, ''), 'base64');
   if (!buf.length) return { error: 'La foto no es válida.' };
@@ -72,8 +42,6 @@ async function registrar(d = {}) {
       if (pre.prop !== 'registro-google' || String(pre.email).toLowerCase() !== correo) pre = null;
     } catch { pre = null; }
     if (!pre) e.push('La verificacion de Google no es valida o expiro.');
-  } else if (!codigoCorreoValido(d.codigoToken, correo, d.codigo)) {
-    e.push('El codigo enviado al correo no es valido o expiro.');
   }
   const nombre = String(d.nombre || (pre && pre.nombre) || '').trim();
   const telefono = String(d.telefono || '').trim();
@@ -198,4 +166,4 @@ async function iniciarRegistroGoogle(credential) {
   return ok({ registroToken, correo, nombre: datos.name || '' });
 }
 
-module.exports = { registrar, login, loginGoogle, crearPrimerAdmin, iniciarRegistroGoogle, enviarCodigoRegistro };
+iniciarRegistroGoogle };
