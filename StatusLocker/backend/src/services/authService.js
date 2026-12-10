@@ -91,7 +91,7 @@ async function registrar(d = {}) {
   if (!idRol) e.push('El tipo de cuenta debe ser Usuario o Empleado.');
   const msgPass = pre ? null : password.validarFortaleza(d.password);
   if (msgPass) e.push(msgPass);
-  if (d.aceptoPrivacidad
+  if (d.aceptoPrivacidad !== true) e.push('Debes aceptar el aviso de privacidad y el consentimiento biométrico.');
 
   const foto = procesarFoto(d.foto);
   if (foto.error) e.push(foto.error);
@@ -104,7 +104,7 @@ async function registrar(d = {}) {
 
   const { hash, salt } = await password.hashear(pre ? crypto.randomBytes(24).toString('base64') + 'Aa1!' : d.password);
   try {
-    const id = await repo.crearRegistro(
+    const id = await repo.crearRegistro({ nombre, correo, telefono, cp, idEstado, idMunicipio, idLocalidad, localidadTexto, municipioTexto,
       googleSub: pre ? pre.sub : null, totpSecret: null,
       foto: foto.buf, idRol, hash, salt, descriptores });
     return ok({ idPersona: id, estatus: 'Pendiente' });
@@ -193,7 +193,7 @@ async function iniciarRegistroGoogle(credential) {
   if (!datos.email || !datos.email_verified) return fallo('Tu correo de Google no esta verificado.');
   const correo = datos.email.toLowerCase();
   if (await repo.porCorreo(correo) || await repo.porGoogleSub(datos.sub)) return fallo('Ese correo ya esta registrado.');
-  { prop: 'registro-google', sub: datos.sub, email: correo, nombre: datos.name || '' },
+  const registroToken = jwt.sign({ prop: 'registro-google', sub: datos.sub, email: correo, nombre: datos.name || '' },
     config.jwtSecret, { algorithm: 'HS256', expiresIn: '30m' });
   return ok({ registroToken, correo, nombre: datos.name || '' });
 }
