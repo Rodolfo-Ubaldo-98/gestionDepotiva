@@ -13,7 +13,7 @@ const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const entero = v => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null);
 
 // Foto en Base64 (con o sin prefijo data:) -> Buffer validado por tamaño y firma de imagen
-function procesarFoto
+function procesarFoto(b64) {
   if (typeof b64 !== 'string' || !b64) return { error: 'La foto es obligatoria.' };
   const buf = Buffer.from(b64.replace(/^data:image\/(jpeg|png);base64,/, ''), 'base64');
   if (!buf.length) return { error: 'La foto no es válida.' };
@@ -148,7 +148,7 @@ async function crearPrimerAdmin(d = {}) {
   return ok({ idPersona: await repo.crearAdministrador({ nombre, correo, hash, salt }) });
 }
 
-// Paso 1 del registro: valida la cuenta de Google y entrega un secreto TOTP para Google Authenticator
+// Registro con Google: valida la cuenta y entrega un token firmado con correo y nombre
 async function iniciarRegistroGoogle(credential) {
   if (!clienteGoogle) return fallo('El inicio de sesion con Google no esta configurado.');
   let datos;
@@ -166,4 +166,4 @@ async function iniciarRegistroGoogle(credential) {
   return ok({ registroToken, correo, nombre: datos.name || '' });
 }
 
-iniciarRegistroGoogle };
+module.exports = { registrar, login, loginGoogle, crearPrimerAdmin, iniciarRegistroGoogle };
